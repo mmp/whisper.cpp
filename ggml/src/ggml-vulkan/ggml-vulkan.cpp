@@ -15439,6 +15439,19 @@ int ggml_backend_vk_get_device_type(int device_idx) {
     return static_cast<int>(props.properties.deviceType);
 }
 
+void ggml_backend_vk_get_device_driver(int device_idx, char * driver, size_t driver_size) {
+    GGML_ASSERT(device_idx >= 0 && device_idx < (int) vk_instance.device_indices.size());
+
+    vk::PhysicalDevice device = vk_instance.instance.enumeratePhysicalDevices()[vk_instance.device_indices[device_idx]];
+
+    vk::PhysicalDeviceProperties2 props = {};
+    vk::PhysicalDeviceDriverProperties driver_props = {};
+    props.pNext = &driver_props;
+    device.getProperties2(&props);
+
+    snprintf(driver, driver_size, "%s %s", driver_props.driverName.data(), driver_props.driverInfo.data());
+}
+
 static std::string ggml_backend_vk_get_device_pci_id(int device_idx) {
     GGML_ASSERT(device_idx >= 0 && device_idx < (int) vk_instance.device_indices.size());
 
